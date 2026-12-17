@@ -7,12 +7,13 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
-import { CreateEventoDto } from './dto/create-evento.dto';
+import { CreateEventoDto } from '@apirestaurante/contracts';
 import { TipoEvento } from './entities/evento.entity';
 import { EventosService } from './eventos.service';
-import { UpdateEventoEstadoDto } from './dto/update-evento-estado.dto';
+import { UpdateEventoEstadoDto } from '@apirestaurante/contracts';
 
 @Controller('eventos')
 export class EventosController {
@@ -43,7 +44,13 @@ export class EventosController {
   ) {
     return this.eventosService.updateEstado(id, dto.estado);
   }
-
+@Put(':id')
+update(
+  @Param('id', ParseIntPipe) id: number,
+  @Body() dto: Partial<CreateEventoDto>,
+) {
+  return this.eventosService.update(id, dto);
+}
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.eventosService.remove(id);

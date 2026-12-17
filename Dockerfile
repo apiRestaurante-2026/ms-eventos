@@ -3,13 +3,24 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY package*.json ./
+# Compilar @apirestaurante/contracts en /tmp/contracts
+COPY ms-contracts /tmp/contracts
+RUN cd /tmp/contracts && npm ci && npm run build
+
+# Dependencias del microservicio
+COPY ms-eventos/package*.json ./
 RUN npm ci
 
-COPY . .
+# Instalar contratos compilados antes del build del microservicio
+RUN mkdir -p ./node_modules/@apirestaurante/contracts \
+  && cp -r /tmp/contracts/package.json /tmp/contracts/dist ./node_modules/@apirestaurante/contracts/
+
+COPY ms-eventos/ ./
 RUN rm -rf dist tsconfig.tsbuildinfo \
   && npm run build \
-  && npm prune --omit=dev
+  && npm prune --omit=dev \
+  && mkdir -p ./node_modules/@apirestaurante/contracts \
+  && cp -r /tmp/contracts/package.json /tmp/contracts/dist ./node_modules/@apirestaurante/contracts/
 
 # --- Etapa 2: Runtime endurecido (sin root) ---
 FROM node:20-alpine

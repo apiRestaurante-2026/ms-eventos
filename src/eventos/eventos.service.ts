@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CreateEventoDto } from './dto/create-evento.dto';
+import { CreateEventoDto } from '@apirestaurante/contracts';
 import { EstadoEvento, Evento, TipoEvento } from './entities/evento.entity';
 
 @Injectable()
@@ -50,7 +50,27 @@ export class EventosService {
     }
     return evento;
   }
+async update(id: number, dto: Partial<CreateEventoDto>): Promise<Evento> {
+    const evento = await this.findOne(id);
 
+    if (dto.titulo !== undefined) evento.titulo = dto.titulo;
+    if (dto.descripcion !== undefined) evento.descripcion = dto.descripcion;
+    if (dto.tipo !== undefined) evento.tipo = dto.tipo;
+    if (dto.fechaInicio !== undefined) {
+      evento.fechaInicio = dto.fechaInicio ? new Date(dto.fechaInicio) : evento.fechaInicio;
+    }
+    if (dto.fechaFin !== undefined) {
+      evento.fechaFin = dto.fechaFin ? new Date(dto.fechaFin) : null;
+    }
+    if (dto.ubicacion !== undefined) evento.ubicacion = dto.ubicacion;
+    if (dto.aforoMaximo !== undefined) evento.aforoMaximo = dto.aforoMaximo;
+    if (dto.precioEntrada !== undefined) evento.precioEntrada = dto.precioEntrada;
+    if (dto.publicado !== undefined) evento.publicado = dto.publicado;
+    if (dto.estado !== undefined) evento.estado = dto.estado;
+    if (dto.productId !== undefined) evento.productId = dto.productId;
+
+    return this.eventoRepo.save(evento);
+  }
   async updateEstado(id: number, estado: EstadoEvento): Promise<Evento> {
     const evento = await this.findOne(id);
     evento.estado = estado;
